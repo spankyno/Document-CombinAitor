@@ -422,4 +422,23 @@ export function buildFilename(
   })
   name = name.replace(/\{\{\s*index\s*\}\}/gi, String(index + 1))
   name = name.replace(/\{\{[^}]+\}\}/g, 'x')
-  name = name.replace
+  name = name.replace(/_+/g, '_').replace(/^_|_$/g, '')
+  if (!name.toLowerCase().endsWith('.pdf')) name += '.pdf'
+  return name || `documento_${index + 1}.pdf`
+}
+
+export function getPageStyle(config: ExportConfig): string {
+  const size = config.pageSize === 'letter' ? 'letter' : 'A4'
+  const orient = config.orientation === 'landscape' ? 'landscape' : 'portrait'
+  return `
+    @page { size: ${size} ${orient}; margin: 15mm; }
+    body { margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+    .page { width: 100%; min-height: 100%; box-sizing: border-box; padding: 0; }
+    .editor-table, table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+    .editor-table td, .editor-table th, table td, table th {
+      border: 1px solid #cbd5e1; padding: 6px 10px; vertical-align: top;
+    }
+    .editor-table th, table th { background: #f1f5f9; font-weight: 600; }
+    .editor-image, img.editor-image { max-width: 100%; height: auto; }
+  `
+}
