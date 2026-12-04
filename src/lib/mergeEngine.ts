@@ -55,15 +55,18 @@ function buildRawValues(
   fieldMapping: Record<string, string>
 ): Record<string, string> {
   const raw: Record<string, string> = {}
+  const set = (key: string, v: unknown) => {
+    if (!key) return
+    const s = v == null ? '' : String(v)
+    raw[key] = s
+    raw[key.toLowerCase()] = s
+  }
   Object.entries(fieldMapping).forEach(([colKey, templateField]) => {
-    const v = record[colKey]
-    raw[templateField] = v == null ? '' : String(v)
+    set(templateField, record[colKey])
+    set(colKey, record[colKey])
   })
   Object.keys(record).forEach((k) => {
-    if (k !== 'id' && raw[k] === undefined) {
-      const v = record[k]
-      raw[k] = v == null ? '' : String(v)
-    }
+    if (k !== 'id') set(k, record[k])
   })
   return raw
 }
@@ -247,6 +250,18 @@ export async function mergeTemplate(
   const rawValues = buildRawValues(record, fieldMapping)
   let html = templateHtml
 
+  // Normalize TipTap artifacts inside {{ ... }} (nested tags, nbsp)
+  html = html.replace(/\{\{([\s\S]*?)\}\}/g, (_m, inner) => {
+    const clean = String(inner)
+      .replace(/<[^>]+>/g, '')
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/\u00a0/g, ' ')
+      .replace(/[×∗∙·]/g, '*')
+      .replace(/\s+/g, ' ')
+      .trim()
+    return `{{${clean}}}`
+  })
+
   // Conditionals first
   const ifRegex =
     /\{\{#if\s+([a-zA-Z0-9_]+)(?:\s*(>=|<=|>|<|==|!=)\s*([^\s}]+))?\s*\}\}([\s\S]*?)(?:\{\{else\}\}([\s\S]*?))?\{\{\/if\}\}/gi
@@ -364,13 +379,27 @@ export async function mergeTemplate(
     return val
   })
 
-  // Simple placeholders
+  // Simple placeholders (case-insensitive lookup)
   html = html.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_m, field) => {
-    if (values[field] !== undefined && values[field] !== '') {
-      return values[field]
-    }
+    const v =
+      values[field] ??
+      values[field.toLowerCase()] ??
+      rawValues[field] ??
+      rawValues[field.toLowerCase()]
+    if (v !== undefined && v !== '') return v
     return `<span style="background:#fef3c7;padding:0 2px;border-radius:2px;color:#92400e;">{{${field}}}</span>`
   })
+
+  // Remove editor helper spans (.merge-field) — keep only the replaced content
+  html = html.replace(
+    /<span[^>]*class=["'][^"']*merge-field[^"']*["'][^>]*>([\s\S]*?)<\/span>/gi,
+    '$1'
+  )
+  // Also unwrap if class attribute order differs
+  html = html.replace(
+    /<span[^>]*data-field=["'][^"']+["'][^>]*class=["'][^"']*merge-field[^"']*["'][^>]*>([\s\S]*?)<\/span>/gi,
+    '$1'
+  )
 
   return html
 }
@@ -393,23 +422,4 @@ export function buildFilename(
   })
   name = name.replace(/\{\{\s*index\s*\}\}/gi, String(index + 1))
   name = name.replace(/\{\{[^}]+\}\}/g, 'x')
-  name = name.replace(/_+/g, '_').replace(/^_|_$/g, '')
-  if (!name.toLowerCase().endsWith('.pdf')) name += '.pdf'
-  return name || `documento_${index + 1}.pdf`
-}
-
-export function getPageStyle(config: ExportConfig): string {
-  const size = config.pageSize === 'letter' ? 'letter' : 'A4'
-  const orient = config.orientation === 'landscape' ? 'landscape' : 'portrait'
-  return `
-    @page { size: ${size} ${orient}; margin: 15mm; }
-    body { margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
-    .page { width: 100%; min-height: 100%; box-sizing: border-box; padding: 0; }
-    .editor-table, table { border-collapse: collapse; width: 100%; margin: 12px 0; }
-    .editor-table td, .editor-table th, table td, table th {
-      border: 1px solid #cbd5e1; padding: 6px 10px; vertical-align: top;
-    }
-    .editor-table th, table th { background: #f1f5f9; font-weight: 600; }
-    .editor-image, img.editor-image { max-width: 100%; height: auto; }
-  `
-}
+  name = name.replace
