@@ -380,42 +380,58 @@ export async function mergeTemplate(
     html = html.split(full).join(imgTag)
   }
 
-  // Calculated expressions: {{importe * 1.21}} {{medi * precio}}
-  // Any {{ ... }} containing an arithmetic/concat operator
-  const exprRegex = /\{\{\s*([^}]*?[+\-*/&][^}]*?)\s*\}\}/g
-  html = html.replace(exprRegex, (full, expr) => {
-    const trimmed = String(expr).trim()
-    if (/\|/.test(trimmed) || /^(qr|barcode):/i.test(trimmed)) return full
-    if (/^(#if|\/if|else)/i.test(trimmed)) return full
-    const result = evaluateExpression(trimmed, rawValues)
-    if (result === null) {
-      return `<span style="background:#fee2e2;padding:0 2px;border-radius:2px;color:#991b1b;" title="No se pudo calcular">{{${trimmed}}}</span>`
-    }
-    return result
-  })
+  // Single pass for remaining {{ ... }}: expressions, filters, simple fields
+  html = html.replace(/\{\{\s*([^}]+?)\s*\}\}/g, (full, inner) => {
+    let trimmed = String(inner).trim()
+    if (!trimmed) return full
+    // Skip conditionals leftovers
+    if (/^(#if|\/if|else)\b/i.test(trimmed)) return full
+    // Skip qr/barcode (already processed; if still here, leave)
+    if (/^(qr|barcode):/i.test(trimmed)) return full
 
-  // Filters
-  const filterRegex =
-    /\{\{\s*([a-zA-Z0-9_]+)\s*\|\s*(upper|lower|default:([^}]+))\s*\}\}/gi
-  html = html.replace(filterRegex, (_m, field, filter, defaultVal) => {
-    let val = values[field] ?? ''
-    if (String(filter).startsWith('default:')) {
-      return val || (defaultVal || '').trim()
+    // Filters: {{field | upper}}
+    const filterMatch = trimmed.match(
+      /^([a-zA-Z0-9_]+)\s*\|\s*(upper|lower|default:(.*))$/i
+    )
+    if (filterMatch) {
+      const field = filterMatch[1]
+      const filter = filterMatch[2].toLowerCase()
+      let val =
+        values[field] ??
+        values[field.toLowerCase()] ??
+        rawValues[field] ??
+        rawValues[field.toLowerCase()] ??
+        ''
+      if (filter.startsWith('default:')) {
+        return val || (filterMatch[3] || '').trim()
+      }
+      if (filter === 'upper') return String(val).toUpperCase()
+      if (filter === 'lower') return String(val).toLowerCase()
+      return val
     }
-    if (filter === 'upper') return val.toUpperCase()
-    if (filter === 'lower') return val.toLowerCase()
-    return val
-  })
 
-  // Simple placeholders (case-insensitive lookup)
-  html = html.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_m, field) => {
-    const v =
-      values[field] ??
-      values[field.toLowerCase()] ??
-      rawValues[field] ??
-      rawValues[field.toLowerCase()]
-    if (v !== undefined && v !== '') return v
-    return `<span style="background:#fef3c7;padding:0 2px;border-radius:2px;color:#92400e;">{{${field}}}</span>`
+    // Normalize unicode operators then detect expression
+    const forExpr = trimmed.replace(/[×∗∙·]/g, '*').replace(/\u00a0/g, ' ')
+    if (/[+\-*/&]/.test(forExpr) || /["']/.test(forExpr)) {
+      const result = evaluateExpression(forExpr, rawValues)
+      if (result === null) {
+        return `<span style="background:#fee2e2;padding:0 2px;border-radius:2px;color:#991b1b;" title="No se pudo calcular">{{${trimmed}}}</span>`
+      }
+      return result
+    }
+
+    // Simple field {{nombre}}
+    if (/^[a-zA-Z0-9_]+$/.test(trimmed)) {
+      const v =
+        values[trimmed] ??
+        values[trimmed.toLowerCase()] ??
+        rawValues[trimmed] ??
+        rawValues[trimmed.toLowerCase()]
+      if (v !== undefined && v !== '') return v
+      return `<span style="background:#fef3c7;padding:0 2px;border-radius:2px;color:#92400e;">{{${trimmed}}}</span>`
+    }
+
+    return full
   })
 
   // Remove editor helper spans (.merge-field) — keep only inner content
