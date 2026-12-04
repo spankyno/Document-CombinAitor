@@ -255,7 +255,29 @@ export async function mergeTemplate(
   const rawValues = buildRawValues(record, fieldMapping)
   let html = templateHtml
 
-  // Normalize TipTap artifacts inside {{ ... }} (nested tags, nbsp)
+  // 1) Convert editor helper spans back to plain {{field}} (old templates)
+  html = html.replace(
+    /<span[^>]*data-field=["']([^"']+)["'][^>]*>[\s\S]*?<\/span>/gi,
+    (_m, field) => `{{${field}}}`
+  )
+  html = html.replace(
+    /<span[^>]*class=["'][^"']*merge-field[^"']*["'][^>]*>[\s\S]*?<\/span>/gi,
+    (m) => {
+      const dm = m.match(/data-field=["']([^"']+)["']/)
+      if (dm) return `{{${dm[1]}}}`
+      const tm = m.match(/\{\{([^}]+)\}\}/)
+      if (tm) return `{{${tm[1]}}}`
+      return m.replace(/<[^>]+>/g, '')
+    }
+  )
+
+  // 2) Decode common entities
+  html = html
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&#160;/g, ' ')
+    .replace(/&amp;/g, '&')
+
+  // 3) Normalize content inside {{ ... }}
   html = html.replace(/\{\{([\s\S]*?)\}\}/g, (_m, inner) => {
     const clean = String(inner)
       .replace(/<[^>]+>/g, '')
@@ -426,16 +448,4 @@ export function buildFilename(
 
 export function getPageStyle(config: ExportConfig): string {
   const size = config.pageSize === 'letter' ? 'letter' : 'A4'
-  const orient = config.orientation === 'landscape' ? 'landscape' : 'portrait'
-  return `
-    @page { size: ${size} ${orient}; margin: 15mm; }
-    body { margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
-    .page { width: 100%; min-height: 100%; box-sizing: border-box; padding: 0; }
-    .editor-table, table { border-collapse: collapse; width: 100%; margin: 12px 0; }
-    .editor-table td, .editor-table th, table td, table th {
-      border: 1px solid #cbd5e1; padding: 6px 10px; vertical-align: top;
-    }
-    .editor-table th, table th { background: #f1f5f9; font-weight: 600; }
-    .editor-image, img.editor-image { max-width: 100%; height: auto; }
-  `
-}
+  const orient = config.orien

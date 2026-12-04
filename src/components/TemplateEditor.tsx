@@ -100,26 +100,20 @@ export function TemplateEditor({
       editor
         .chain()
         .focus()
-        .insertContent(
-          `<span class="merge-field merge-qr" data-field="qr:${field}">{{qr:${field}}}</span>\u00A0`
-        )
+        .insertContent(`{{qr:${field}}}`)
         .run()
     } else if (insertToken.startsWith('barcode:')) {
       const field = insertToken.slice(8)
       editor
         .chain()
         .focus()
-        .insertContent(
-          `<span class="merge-field merge-barcode" data-field="barcode:${field}">{{barcode:${field}}}</span>\u00A0`
-        )
+        .insertContent(`{{barcode:${field}}}`)
         .run()
     } else {
       editor
         .chain()
         .focus()
-        .insertContent(
-          `<span class="merge-field" data-field="${insertToken}">{{${insertToken}}}</span>\u00A0`
-        )
+        .insertContent(`{{${insertToken}}}`)
         .run()
     }
     onInsertDone?.()
@@ -144,9 +138,7 @@ export function TemplateEditor({
     editor
       .chain()
       .focus()
-      .insertContent(
-        `<span class="merge-field merge-qr" data-field="qr:${field}">{{qr:${field}}}</span>\u00A0`
-      )
+      .insertContent(`{{qr:${field}}}`)
       .run()
   }
 
@@ -159,9 +151,7 @@ export function TemplateEditor({
     editor
       .chain()
       .focus()
-      .insertContent(
-        `<span class="merge-field merge-barcode" data-field="barcode:${field}">{{barcode:${field}}}</span>\u00A0`
-      )
+      .insertContent(`{{barcode:${field}}}`)
       .run()
   }
 

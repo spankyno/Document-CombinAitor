@@ -30,36 +30,40 @@ export function PreviewView() {
     ? Math.min(previewRecordIndex, Math.max(0, project.data.length - 1))
     : 0
 
+  // Stable keys so effect re-runs when template/data/mapping change
+  const templateKey = project?.templateHtml ?? ''
+  const mappingKey = JSON.stringify(project?.fieldMapping ?? {})
+  const dataKey = project?.data?.[safeIndex]?.id ?? safeIndex
+  const recordSnapshot = project?.data?.[safeIndex]
+
   useEffect(() => {
-    if (!project || project.data.length === 0) {
+    if (!project || !recordSnapshot) {
       setMergedHtml('')
       return
     }
     let cancelled = false
     setLoading(true)
-    const record = project.data[safeIndex]
-    mergeTemplate(project.templateHtml, record, project.fieldMapping)
+    mergeTemplate(templateKey, recordSnapshot, project.fieldMapping || {})
       .then((html) => {
         if (!cancelled) {
           setMergedHtml(html)
           setLoading(false)
         }
       })
-      .catch(() => {
+      .catch((err) => {
         if (!cancelled) {
-          setMergedHtml('<p style="color:red">Error al renderizar vista previa</p>')
+          setMergedHtml(
+            `<p style="color:red">Error al renderizar vista previa: ${
+              err?.message || err
+            }</p>`
+          )
           setLoading(false)
         }
       })
     return () => {
       cancelled = true
     }
-  }, [
-    project?.templateHtml,
-    project?.fieldMapping,
-    project?.data,
-    safeIndex,
-  ])
+  }, [templateKey, mappingKey, dataKey, recordSnapshot, project])
 
   if (!project) {
     return (
