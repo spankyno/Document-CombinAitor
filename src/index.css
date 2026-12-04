@@ -8,11 +8,11 @@ body {
 }
 .ProseMirror { outline: none; min-height: 360px; }
 .ProseMirror p { margin-bottom: 0.75em; }
-.merge-field {
+.ProseMirror .merge-field {
   background: #dbeafe; color: #1e40af; padding: 1px 4px; border-radius: 3px;
   font-family: ui-monospace, monospace; font-size: 0.9em;
 }
-.dark .merge-field { background: #1e3a5f; color: #93c5fd; }
+.dark .ProseMirror .merge-field {
 .a4-page {
   width: 210mm; min-height: 297mm; background: white;
   box-shadow: 0 4px 24px rgba(0,0,0,0.12); margin: 0 auto; padding: 15mm;
