@@ -1,0 +1,17 @@
+{
+  "name": "Document CombinAitor",
+  "short_name": "CombinAitor",
+  "description": "Generador profesional de documentos personalizados",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0c8ee9",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
