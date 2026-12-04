@@ -204,13 +204,13 @@ export function AboutView() {
             </div>
           </Reveal>
 
-          <Reveal className="mt-10">
+          <Reveal className="mt-8">
             <img
               src="/og-image.png"
               width={1200}
               height={630}
               alt="Document CombinAitor — de datos a documentos profesionales"
-              className="w-full max-w-3xl rounded-2xl shadow-soft border border-slate-200/80 dark:border-slate-700 object-cover"
+              className="w-full max-w-lg h-auto rounded-2xl shadow-soft border border-slate-200/80 dark:border-slate-700 object-contain"
               loading="lazy"
               decoding="async"
             />
