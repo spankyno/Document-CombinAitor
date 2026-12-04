@@ -141,6 +141,11 @@ export function evaluateExpression(
   }
 
   // Math mode — resolve field names (case-insensitive) to numbers
+  cleaned = cleaned
+    .replace(/[×∗∙·]/g, '*')
+    .replace(/\u00a0/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
   const names = Object.keys(rawValues).sort((a, b) => b.length - a.length)
   const lowerMap: Record<string, string> = {}
   for (const name of names) {
@@ -352,16 +357,16 @@ export async function mergeTemplate(
     html = html.split(full).join(imgTag)
   }
 
-  // Calculated expressions: {{importe * 1.21}} {{a + b - 3}}
-  // Must contain an operator and not be a plain field
-  const exprRegex =
-    /\{\{\s*([a-zA-Z0-9_\s+\-*/().,&"']+?(?:[+\-*/&]|["'])[a-zA-Z0-9_\s+\-*/().,&"']+?)\s*\}\}/g
+  // Calculated expressions: {{importe * 1.21}} {{medi * precio}}
+  // Any {{ ... }} containing an arithmetic/concat operator
+  const exprRegex = /\{\{\s*([^}]*?[+\-*/&][^}]*?)\s*\}\}/g
   html = html.replace(exprRegex, (full, expr) => {
-    // Skip if it looks like a filter or special prefix leftover
-    if (/\|/.test(expr) || /^(qr|barcode):/i.test(expr.trim())) return full
-    const result = evaluateExpression(expr, rawValues)
+    const trimmed = String(expr).trim()
+    if (/\|/.test(trimmed) || /^(qr|barcode):/i.test(trimmed)) return full
+    if (/^(#if|\/if|else)/i.test(trimmed)) return full
+    const result = evaluateExpression(trimmed, rawValues)
     if (result === null) {
-      return `<span style="background:#fee2e2;padding:0 2px;border-radius:2px;color:#991b1b;">{{${expr.trim()}}}</span>`
+      return `<span style="background:#fee2e2;padding:0 2px;border-radius:2px;color:#991b1b;" title="No se pudo calcular">{{${trimmed}}}</span>`
     }
     return result
   })
@@ -390,16 +395,8 @@ export async function mergeTemplate(
     return `<span style="background:#fef3c7;padding:0 2px;border-radius:2px;color:#92400e;">{{${field}}}</span>`
   })
 
-  // Remove editor helper spans (.merge-field) — keep only the replaced content
-  html = html.replace(
-    /<span[^>]*class=["'][^"']*merge-field[^"']*["'][^>]*>([\s\S]*?)<\/span>/gi,
-    '$1'
-  )
-  // Also unwrap if class attribute order differs
-  html = html.replace(
-    /<span[^>]*data-field=["'][^"']+["'][^>]*class=["'][^"']*merge-field[^"']*["'][^>]*>([\s\S]*?)<\/span>/gi,
-    '$1'
-  )
+  // Remove editor helper spans (.merge-field) — keep only inner content
+  html = html.replace(/<span[^>]*merge-field[^>]*>([\s\S]*?)<\/span>/gi, '$1')
 
   return html
 }
@@ -438,7 +435,4 @@ export function getPageStyle(config: ExportConfig): string {
     .editor-table td, .editor-table th, table td, table th {
       border: 1px solid #cbd5e1; padding: 6px 10px; vertical-align: top;
     }
-    .editor-table th, table th { background: #f1f5f9; font-weight: 600; }
-    .editor-image, img.editor-image { max-width: 100%; height: auto; }
-  `
-}
+    .editor-table th, table 
