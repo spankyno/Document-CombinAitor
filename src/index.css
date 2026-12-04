@@ -44,9 +44,12 @@ body {
   min-height: 100%;
   padding: 20px 24px;
 }
-.suneditor-host .sun-editor .se-wrapper .se-wrapper-wysiwyg {
+.suneditor-host .sun-editor .se-wrapper .se-wrapper-wysiwyg,
+.suneditor-host .sun-editor .sun-editor-editable {
   color: #111827;
 }
+
+/* Dark mode for SunEditor chrome, dropdowns, modals, controllers & canvas */
 .dark .suneditor-host .sun-editor {
   background: #0f172a;
   color: #e2e8f0;
@@ -54,21 +57,156 @@ body {
 .dark .suneditor-host .sun-editor .se-toolbar {
   background: #0f172a;
   outline-color: #1e293b;
+  border-color: #1e293b;
+}
+.dark .suneditor-host .sun-editor .se-toolbar-shadow {
+  background: #0f172a;
 }
 .dark .suneditor-host .sun-editor .se-btn-module-border {
   border-color: #1e293b;
 }
-.dark .suneditor-host .sun-editor .se-btn {
+.dark .suneditor-host .sun-editor .se-btn,
+.dark .suneditor-host .sun-editor .se-btn-select {
   color: #cbd5e1;
 }
-.dark .suneditor-host .sun-editor .se-btn:hover,
-.dark .suneditor-host .sun-editor .se-btn.active {
+.dark .suneditor-host .sun-editor .se-btn:enabled:hover,
+.dark .suneditor-host .sun-editor .se-btn:enabled:focus,
+.dark .suneditor-host .sun-editor .se-btn-select:enabled:hover,
+.dark .suneditor-host .sun-editor .se-btn.active,
+.dark .suneditor-host .sun-editor .se-btn.on {
   background: #1e293b;
   color: #f8fafc;
+}
+.dark .suneditor-host .sun-editor .se-btn:disabled {
+  color: #475569;
+}
+.dark .suneditor-host .sun-editor .se-tooltip .se-tooltip-inner .se-tooltip-text {
+  background: #1e293b;
+  color: #f1f5f9;
+  border: 1px solid #334155;
+}
+.dark .suneditor-host .sun-editor .se-list-layer,
+.dark .suneditor-host .sun-editor .se-selector-color,
+.dark .suneditor-host .sun-editor .se-controller {
+  background: #0f172a;
+  border-color: #334155;
+  color: #e2e8f0;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+}
+.dark .suneditor-host .sun-editor .se-list-inner .se-list-basic .se-btn-list {
+  color: #cbd5e1;
+}
+.dark .suneditor-host .sun-editor .se-list-inner .se-list-basic .se-btn-list:hover,
+.dark .suneditor-host .sun-editor .se-list-inner .se-list-basic .se-btn-list.active {
+  background: #1e293b;
+  color: #f8fafc;
+}
+.dark .suneditor-host .sun-editor .se-list-inner .se-list-format h1,
+.dark .suneditor-host .sun-editor .se-list-inner .se-list-format h2,
+.dark .suneditor-host .sun-editor .se-list-inner .se-list-format h3,
+.dark .suneditor-host .sun-editor .se-list-inner .se-list-format h4,
+.dark .suneditor-host .sun-editor .se-list-inner .se-list-format h5,
+.dark .suneditor-host .sun-editor .se-list-inner .se-list-format h6,
+.dark .suneditor-host .sun-editor .se-list-inner .se-list-format p,
+.dark .suneditor-host .sun-editor .se-list-inner .se-list-format blockquote,
+.dark .suneditor-host .sun-editor .se-list-inner .se-list-format pre {
+  color: inherit;
+}
+.dark .suneditor-host .sun-editor .se-selector-color .se-color-input,
+.dark .suneditor-host .sun-editor .se-input-form,
+.dark .suneditor-host .sun-editor .se-input-control {
+  background: #020617;
+  color: #f1f5f9;
+  border-color: #334155;
+}
+.dark .suneditor-host .sun-editor .se-selector-color .se-color-pallet {
+  border-color: #334155;
+}
+.dark .suneditor-host .sun-editor .se-table-size .se-table-size-picker {
+  background: #0f172a;
+}
+.dark .suneditor-host .sun-editor .se-table-size .se-table-size-unhighlighted {
+  border-color: #334155;
+}
+.dark .suneditor-host .sun-editor .se-table-size .se-table-size-display {
+  color: #94a3b8;
+}
+.dark .suneditor-host .sun-editor .se-controller .se-arrow::after {
+  background: #0f172a;
+  border-color: #334155;
+}
+.dark .suneditor-host .sun-editor .se-dialog .se-dialog-inner {
+  background: #0f172a;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+.dark .suneditor-host .sun-editor .se-dialog .se-dialog-header,
+.dark .suneditor-host .sun-editor .se-dialog .se-dialog-footer,
+.dark .suneditor-host .sun-editor .se-dialog .se-dialog-tabs {
+  border-color: #1e293b;
+}
+.dark .suneditor-host .sun-editor .se-dialog .se-dialog-tabs button {
+  background: #020617;
+  color: #94a3b8;
+  border-color: #1e293b;
+}
+.dark .suneditor-host .sun-editor .se-dialog .se-dialog-tabs button.active {
+  background: #0f172a;
+  color: #f8fafc;
+}
+.dark .suneditor-host .sun-editor .se-dialog .se-dialog-btn-check {
+  color: #cbd5e1;
 }
 .dark .suneditor-host .sun-editor .se-resizing-bar {
   background: #0f172a;
   border-top-color: #1e293b;
+  color: #94a3b8;
+}
+.dark .suneditor-host .sun-editor .se-resizing-bar .se-navigation {
+  color: #94a3b8;
+}
+.dark .suneditor-host .sun-editor .se-wrapper .se-wrapper-code {
+  background: #020617;
+  color: #e2e8f0;
+}
+
+/* Dark editing canvas (unless se-paper-light is active) */
+.dark .suneditor-host:not(.se-paper-light) .sun-editor .se-wrapper {
+  background: #020617;
+}
+.dark .suneditor-host:not(.se-paper-light) .sun-editor .se-wrapper .se-wrapper-wysiwyg,
+.dark .suneditor-host:not(.se-paper-light) .sun-editor .sun-editor-editable {
+  background: #020617;
+  color: #e2e8f0;
+}
+.dark .suneditor-host:not(.se-paper-light) .sun-editor .se-placeholder {
+  color: #64748b;
+}
+.dark .suneditor-host:not(.se-paper-light) .sun-editor .sun-editor-editable table td,
+.dark .suneditor-host:not(.se-paper-light) .sun-editor .sun-editor-editable table th {
+  border-color: #334155;
+}
+.dark .suneditor-host:not(.se-paper-light) .sun-editor .sun-editor-editable table th {
+  background: #1e293b;
+  color: #f1f5f9;
+}
+/* Keep preset base dark text & pale boxes readable on dark canvas */
+.dark .suneditor-host:not(.se-paper-light) .sun-editor .sun-editor-editable [style*="color: #111"],
+.dark .suneditor-host:not(.se-paper-light) .sun-editor .sun-editor-editable [style*="color:#111"],
+.dark .suneditor-host:not(.se-paper-light) .sun-editor .sun-editor-editable [style*="color: #222"],
+.dark .suneditor-host:not(.se-paper-light) .sun-editor .sun-editor-editable [style*="color:#222"],
+.dark .suneditor-host:not(.se-paper-light) .sun-editor .sun-editor-editable [style*="color: #1a1a1a"],
+.dark .suneditor-host:not(.se-paper-light) .sun-editor .sun-editor-editable [style*="color:#1a1a1a"] {
+  color: #e2e8f0 !important;
+}
+.dark .suneditor-host:not(.se-paper-light) .sun-editor .sun-editor-editable [style*="color: #555"],
+.dark .suneditor-host:not(.se-paper-light) .sun-editor .sun-editor-editable [style*="color: #666"],
+.dark .suneditor-host:not(.se-paper-light) .sun-editor .sun-editor-editable [style*="color: #888"] {
+  color: #94a3b8 !important;
+}
+.dark .suneditor-host:not(.se-paper-light) .sun-editor .sun-editor-editable [style*="background: #f5f8fc"],
+.dark .suneditor-host:not(.se-paper-light) .sun-editor .sun-editor-editable [style*="background: #f8fafc"] {
+  background: #1e293b !important;
 }
 
 /* Preview A4 tables & SunEditor image floats */

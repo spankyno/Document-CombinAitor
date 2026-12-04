@@ -1,9 +1,11 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import suneditor from 'suneditor'
 import plugins from 'suneditor/src/plugins'
 import es from 'suneditor/src/lang/es'
 import 'suneditor/dist/css/suneditor.min.css'
-import { CornerDownLeft, QrCode, Barcode } from 'lucide-react'
+import { CornerDownLeft, QrCode, Barcode, FileText, Moon } from 'lucide-react'
+import clsx from 'clsx'
+import { useAppStore } from '../stores/appStore'
 
 type SunEditorInstance = ReturnType<typeof suneditor.create>
 
@@ -32,6 +34,8 @@ export function TemplateEditor({
   onInsertDone,
   availableFields = [],
 }: TemplateEditorProps) {
+  const { darkMode } = useAppStore()
+  const [paperLight, setPaperLight] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const editorRef = useRef<SunEditorInstance | null>(null)
   const onChangeRef = useRef(onChange)
@@ -78,7 +82,7 @@ export function TemplateEditor({
         { text: '2.0', value: 2 },
       ],
       defaultStyle:
-        'font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5; color: #111111;',
+        'font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5;',
       placeholder:
         'Escribe la plantilla… Inserta campos, tablas, imágenes, saltos de línea, QR o códigos de barras.',
       strictMode: false,
@@ -209,12 +213,35 @@ export function TemplateEditor({
           <Barcode size={14} />
           Código de barras
         </button>
-        <span className="ml-auto text-[11px] text-slate-400 hidden sm:inline">
-          Shift + Enter para salto de línea
-        </span>
+        <div className="ml-auto flex items-center gap-2">
+          {darkMode && (
+            <button
+              type="button"
+              onClick={() => setPaperLight((v) => !v)}
+              title={paperLight ? 'Usar lienzo oscuro' : 'Ver lienzo como papel blanco'}
+              className={clsx(
+                'inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs border transition-colors',
+                paperLight
+                  ? 'border-brand-300 bg-brand-50 text-brand-700 dark:border-brand-700 dark:bg-brand-950 dark:text-brand-300'
+                  : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+              )}
+            >
+              {paperLight ? <Moon size={13} /> : <FileText size={13} />}
+              {paperLight ? 'Lienzo oscuro' : 'Papel claro'}
+            </button>
+          )}
+          <span className="text-[11px] text-slate-400 hidden sm:inline">
+            Shift + Enter para salto de línea
+          </span>
+        </div>
       </div>
 
-      <div className="flex-1 min-h-0 flex flex-col suneditor-host">
+      <div
+        className={clsx(
+          'flex-1 min-h-0 flex flex-col suneditor-host',
+          paperLight && 'se-paper-light'
+        )}
+      >
         <textarea ref={textareaRef} className="hidden" />
       </div>
     </div>
