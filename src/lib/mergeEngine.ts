@@ -137,15 +137,26 @@ export function evaluateExpression(
     return resolved.join('')
   }
 
-  // Math mode
+  // Math mode — resolve field names (case-insensitive) to numbers
   const names = Object.keys(rawValues).sort((a, b) => b.length - a.length)
+  const lowerMap: Record<string, string> = {}
   for (const name of names) {
-    const re = new RegExp(`\\b${name}\\b`, 'g')
-    const raw = rawValues[name] ?? ''
-    const num = Number(String(raw).replace(/\s/g, '').replace(',', '.'))
-    const lit = isNaN(num) ? '0' : String(num)
-    cleaned = cleaned.replace(re, lit)
+    lowerMap[name.toLowerCase()] = name
   }
+
+  // Replace longest field names first (case-insensitive)
+  for (const name of names) {
+    const re = new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi')
+    cleaned = cleaned.replace(re, (match) => {
+      const key = lowerMap[match.toLowerCase()] ?? name
+      const raw = rawValues[key] ?? ''
+      const num = parseLooseNumber(raw)
+      return num === null ? '0' : String(num)
+    })
+  }
+
+  // Any remaining identifiers → treat as 0 (unknown field)
+  cleaned = cleaned.replace(/\b[a-zA-Z_][a-zA-Z0-9_]*\b/g, '0')
 
   if (!/^[\d\s+\-*/().,]+$/.test(cleaned)) return null
   cleaned = cleaned.replace(/,/g, '.')
@@ -161,6 +172,25 @@ export function evaluateExpression(
   }
 }
 
+/** Parse numbers from EU/US formats, strip currency symbols */
+function parseLooseNumber(raw: string): number | null {
+  if (raw === null || raw === undefined) return null
+  let s = String(raw).trim()
+  if (!s) return null
+  // Remove currency and letters
+  s = s.replace(/[€$£¥\s]/g, '').replace(/[a-zA-Z]/g, '')
+  // European: 1.234,56 → 1234.56
+  if (/^\d{1,3}(\.\d{3})+,\d+$/.test(s)) {
+    s = s.replace(/\./g, '').replace(',', '.')
+  } else if (s.includes(',') && !s.includes('.')) {
+    s = s.replace(',', '.')
+  } else if (s.includes(',') && s.includes('.')) {
+    // 1,234.56 US style
+    s = s.replace(/,/g, '')
+  }
+  const n = Number(s)
+  return isNaN(n) ? null : n
+}
 function barcodeDataUrl(
   value: string,
   format: string = 'CODE128'
