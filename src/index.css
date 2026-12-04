@@ -6,15 +6,6 @@ html, body, #root { height: 100%; }
 body {
   @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
 }
-.ProseMirror { outline: none; min-height: 360px; }
-.ProseMirror p { margin-bottom: 0.75em; }
-.ProseMirror .merge-field {
-  background: #dbeafe; color: #1e40af; padding: 1px 4px; border-radius: 3px;
-  font-family: ui-monospace, monospace; font-size: 0.9em;
-}
-.dark .ProseMirror .merge-field {
-  background: #1e3a5f; color: #93c5fd;
-}
 .a4-page {
   width: 210mm; min-height: 297mm; background: white;
   box-shadow: 0 4px 24px rgba(0,0,0,0.12); margin: 0 auto; padding: 15mm;
@@ -28,82 +19,59 @@ body {
 ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
 .dark ::-webkit-scrollbar-thumb { background: #475569; }
 
-/* TipTap editor */
-.ProseMirror p.is-editor-empty:first-child::before {
-  color: #94a3b8;
-  content: attr(data-placeholder);
-  float: left;
-  height: 0;
-  pointer-events: none;
+/* SunEditor layout & dark mode */
+.suneditor-host .sun-editor {
+  border: none !important;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  font-family: inherit;
 }
-.ProseMirror h1 { font-size: 1.5em; font-weight: 700; margin: 0.6em 0 0.3em; }
-.ProseMirror h2 { font-size: 1.25em; font-weight: 600; margin: 0.5em 0 0.25em; }
-.ProseMirror h3 { font-size: 1.1em; font-weight: 600; margin: 0.4em 0 0.2em; }
-.ProseMirror ul { list-style: disc; padding-left: 1.5em; margin-bottom: 0.75em; }
-.ProseMirror ol { list-style: decimal; padding-left: 1.5em; margin-bottom: 0.75em; }
-.ProseMirror .merge-field {
-  background: #dbeafe;
-  color: #1e40af;
-  padding: 1px 5px;
-  border-radius: 3px;
-  font-family: ui-monospace, monospace;
-  font-size: 0.9em;
-  white-space: nowrap;
+.suneditor-host .sun-editor .se-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
-.dark .ProseMirror .merge-field {
-  background: #1e3a5f;
-  color: #93c5fd;
+.suneditor-host .sun-editor .se-wrapper {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: #ffffff;
 }
-.ProseMirror:focus { outline: none; }
-
-/* Tables in editor */
-.ProseMirror table,
-.ProseMirror .editor-table {
-  border-collapse: collapse;
-  width: 100%;
-  margin: 12px 0;
-  overflow: hidden;
+.suneditor-host .sun-editor .se-wrapper .se-wrapper-inner {
+  min-height: 100%;
+  padding: 20px 24px;
 }
-.ProseMirror td,
-.ProseMirror th {
-  border: 1px solid #cbd5e1;
-  padding: 6px 10px;
-  min-width: 60px;
-  vertical-align: top;
-  position: relative;
+.suneditor-host .sun-editor .se-wrapper .se-wrapper-wysiwyg {
+  color: #111827;
 }
-.dark .ProseMirror td,
-.dark .ProseMirror th {
-  border-color: #475569;
+.dark .suneditor-host .sun-editor {
+  background: #0f172a;
+  color: #e2e8f0;
 }
-.ProseMirror th {
-  background: #f1f5f9;
-  font-weight: 600;
+.dark .suneditor-host .sun-editor .se-toolbar {
+  background: #0f172a;
+  outline-color: #1e293b;
 }
-.dark .ProseMirror th {
+.dark .suneditor-host .sun-editor .se-btn-module-border {
+  border-color: #1e293b;
+}
+.dark .suneditor-host .sun-editor .se-btn {
+  color: #cbd5e1;
+}
+.dark .suneditor-host .sun-editor .se-btn:hover,
+.dark .suneditor-host .sun-editor .se-btn.active {
   background: #1e293b;
+  color: #f8fafc;
 }
-.ProseMirror .selectedCell:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(12, 142, 233, 0.12);
-  pointer-events: none;
+.dark .suneditor-host .sun-editor .se-resizing-bar {
+  background: #0f172a;
+  border-top-color: #1e293b;
 }
-.ProseMirror img.editor-image,
-.ProseMirror img {
-  max-width: 100%;
-  height: auto;
-  border-radius: 4px;
-}
-.ProseMirror .merge-qr {
-  background: #ede9fe !important;
-  color: #5b21b6 !important;
-}
-.dark .ProseMirror .merge-qr {
-  background: #2e1065 !important;
-  color: #c4b5fd !important;
-}
+
+/* Preview A4 tables & SunEditor image floats */
 .a4-page table {
   border-collapse: collapse;
   width: 100%;
@@ -122,11 +90,18 @@ body {
   max-width: 100%;
   height: auto;
 }
-.ProseMirror .merge-barcode {
-  background: #e2e8f0 !important;
-  color: #334155 !important;
+.a4-page .se-image-container figure,
+.a4-page figure {
+  margin: 0;
 }
-.dark .ProseMirror .merge-barcode {
-  background: #334155 !important;
-  color: #e2e8f0 !important;
+.a4-page .__se__float-left {
+  float: left;
+  margin-right: 12px;
+}
+.a4-page .__se__float-right {
+  float: right;
+  margin-left: 12px;
+}
+.a4-page .__se__float-center {
+  text-align: center;
 }

@@ -10,7 +10,7 @@ Aplicación web 100 % local (navegador): importa Excel/CSV, diseña o elige plan
 - **Importación** de Excel (`.xlsx` / `.xls`) y CSV (detección de hojas, tipos y encabezados)
 - **Tabla editable** de datos + mapeo de columnas → campos de plantilla (sinónimos en español)
 - **Biblioteca de plantillas** prediseñadas (carta, certificado, factura, notificación, etc.)
-- **Editor TipTap** (WYSIWYG): negrita, listas, alineación, **tablas**, **imágenes/logos**, deshacer/rehacer
+- **Editor SunEditor** (WYSIWYG): fuentes, tamaños, colores, saltos de línea, negrita, listas, alineación, **tablas**, **imágenes/logos**, deshacer/rehacer
 - **Campos variables** `{{nombre}}`, condiciones `{{#if}}…{{/if}}`, filtros `upper` / `lower` / `default`
 - **Códigos QR** desde campos: `{{qr:expediente}}`
 - **Códigos de barras** (CODE128, etc.): `{{barcode:expediente}}` o `{{barcode:ean|EAN13}}`
@@ -132,7 +132,7 @@ Los campos no mapeados aparecen resaltados en la vista previa. Los códigos QR s
 
 ```
 src/
-  components/     # UI (Sidebar, datos, plantilla TipTap, preview, generate…)
+  components/     # UI (Sidebar, datos, plantilla SunEditor, preview, generate…)
   stores/         # Zustand + persistencia local
   lib/            # Importación, motor de merge (QR), PDF, validación
   templates/      # Plantillas prediseñadas

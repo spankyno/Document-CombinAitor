@@ -702,6 +702,10 @@ export function getPageStyle(config: ExportConfig): string {
       border: 1px solid #cbd5e1; padding: 6px 10px; vertical-align: top;
     }
     .editor-table th, table th { background: #f1f5f9; font-weight: 600; }
-    .editor-image, img.editor-image { max-width: 100%; height: auto; }
+    .editor-image, img.editor-image, .page img { max-width: 100%; height: auto; }
+    .se-image-container figure, figure { margin: 0; }
+    .__se__float-left { float: left; margin-right: 12px; }
+    .__se__float-right { float: right; margin-left: 12px; }
+    .__se__float-center { text-align: center; }
   `
 }

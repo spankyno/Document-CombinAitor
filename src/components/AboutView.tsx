@@ -26,8 +26,8 @@ const FEATURES = [
   },
   {
     icon: FileText,
-    title: 'Editor TipTap',
-    body: 'Plantillas WYSIWYG con negrita, listas, tablas, imágenes, campos {{variable}}, condiciones y filtros.',
+    title: 'Editor SunEditor',
+    body: 'Plantillas WYSIWYG con fuentes, tamaños, colores, saltos de línea, tablas, imágenes, campos {{variable}}, condiciones y filtros.',
   },
   {
     icon: Calculator,
@@ -66,7 +66,7 @@ const STACK = [
   { name: 'Vite', role: 'Build y desarrollo rápidos' },
   { name: 'Tailwind CSS', role: 'Diseño responsive y temas' },
   { name: 'Zustand', role: 'Estado y persistencia local' },
-  { name: 'TipTap', role: 'Editor de plantillas enriquecido' },
+  { name: 'SunEditor', role: 'Editor de plantillas enriquecido' },
   { name: 'SheetJS + PapaParse', role: 'Excel y CSV' },
   { name: 'jsPDF + html2canvas', role: 'Generación de PDF' },
   { name: 'JSZip + FileSaver', role: 'Descargas ZIP' },
