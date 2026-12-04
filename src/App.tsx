@@ -11,6 +11,9 @@ import { PreviewView } from './components/PreviewView'
 import { ValidateView } from './components/ValidateView'
 import { GenerateView } from './components/GenerateView'
 import { ResultsView } from './components/ResultsView'
+import { AboutView } from './components/AboutView'
+import { PrivacyView } from './components/PrivacyView'
+import { Footer } from './components/Footer'
 
 function App() {
   const { currentView, darkMode } = useAppStore()
@@ -29,6 +32,8 @@ function App() {
       case 'validate': return <ValidateView />
       case 'generate': return <GenerateView />
       case 'results': return <ResultsView />
+      case 'about': return <AboutView />
+      case 'privacy': return <PrivacyView />
       default: return <ProjectsView />
     }
   }
@@ -39,6 +44,7 @@ function App() {
       <div className="flex flex-1 flex-col min-w-0">
         <TopBar />
         <main className="flex-1 overflow-auto">{renderView()}</main>
+        <Footer />
       </div>
       <Toast />
     </div>

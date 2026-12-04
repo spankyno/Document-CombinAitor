@@ -10,6 +10,7 @@ import {
   ChevronRight,
   LayoutTemplate,
   Plus,
+  Info,
 } from 'lucide-react'
 import { useAppStore } from '../stores/appStore'
 import type { AppView } from '../types'
@@ -29,6 +30,7 @@ const NAV: {
   { view: 'validate', icon: ShieldCheck, label: 'Validar', projectRequired: true },
   { view: 'generate', icon: Download, label: 'Generar', projectRequired: true },
   { view: 'results', icon: History, label: 'Resultados' },
+  { view: 'about', icon: Info, label: 'Acerca de' },
 ]
 
 export function Sidebar() {

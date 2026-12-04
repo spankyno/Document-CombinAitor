@@ -7,7 +7,7 @@ Aplicación web 100 % local (navegador): importa Excel/CSV, diseña o elige plan
 ## Características
 
 - **Proyectos** con guardado automático en el navegador (localStorage)
-- **Importación** de Excel (`.xlsx` / `.xls`) y CSV (detección de hojas, tipos y encabezados) 
+- **Importación** de Excel (`.xlsx` / `.xls`) y CSV (detección de hojas, tipos y encabezados)
 - **Tabla editable** de datos + mapeo de columnas → campos de plantilla (sinónimos en español)
 - **Biblioteca de plantillas** prediseñadas (carta, certificado, factura, notificación, etc.)
 - **Editor TipTap** (WYSIWYG): negrita, listas, alineación, **tablas**, **imágenes/logos**, deshacer/rehacer

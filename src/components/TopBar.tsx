@@ -10,6 +10,8 @@ const VIEW_TITLES: Record<string, string> = {
   validate: 'Validación',
   generate: 'Generar documentos',
   results: 'Historial de generaciones',
+  about: 'Acerca de',
+  privacy: 'Privacidad',
 }
 
 export function TopBar() {

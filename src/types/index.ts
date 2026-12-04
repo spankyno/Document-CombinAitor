@@ -72,3 +72,5 @@ export type AppView =
   | 'validate'
   | 'generate'
   | 'results'
+  | 'about'
+  | 'privacy'
